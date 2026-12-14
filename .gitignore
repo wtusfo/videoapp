@@ -1,0 +1,4 @@
+/pgdata
+tmp
+.env
+*/node_modules

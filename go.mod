@@ -1,4 +1,4 @@
-module secureshare
+module video_app
 
 go 1.27.4
 

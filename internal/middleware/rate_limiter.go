@@ -3,7 +3,7 @@ package middleware
 import (
 	"net"
 	"net/http"
-	"secureshare/internal/limiter"
+	"video_app/internal/limiter"
 )
 
 type RateLimiterMiddleware struct {

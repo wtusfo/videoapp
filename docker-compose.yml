@@ -43,14 +43,39 @@ services:
       - --appendonly
       - "yes"
     restart: unless-stopped
-  prometheus:
-    image: prom/prometheus:latest
-    ports:
-      - "127.0.0.1:9090:9090"
+  otelc: 
+    image: otel/opentelemetry-collector
     volumes:
-      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - prometheus_data:/prometheus
-    restart: unless-stopped
+      - ./otel-collector-config.yaml:/etc/otelcol/config.yaml
+    ports: 
+      - "127.0.0.1:4317:4317"
+      - "127.0.0.1:4318:4318"
+      - "127.0.0.1:55679:55679"
+    depends_on:
+      - jaeger
+      - loki
+  grafana:
+    image: grafana/grafana
+    ports:
+      - "127.0.0.1:3001:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana.yml:/etc/grafana/provisioning/datasources/default.yml:ro
+    depends_on:
+      - loki
+      - jaeger
+  jaeger:
+    image: jaegertracing/jaeger
+    command: ["--config=/etc/jaeger/config.yml"]
+    volumes:
+      - ./observability/jaeger.yml:/etc/jaeger/config.yml:ro
+      - jaeger-data:/tmp
+  loki:
+    image: grafana/loki
+    command: ["-config.file=/etc/loki/config.yml"]
+    volumes:
+      - ./loki.yml:/etc/loki/config.yml:ro
+      - loki-data:/loki
   seaweedfs:
     image: chrislusf/seaweedfs:latest
     container_name: seaweedfs
@@ -70,5 +95,7 @@ volumes:
   pgdata:
     driver: local
   redis_data:
-  prometheus_data:
   seaweedfs_data:
+  loki-data:
+  jaeger-data:
+  grafana-data:
